@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#17151d">
+<title>Копилка 2027</title>
+<style>
+:root{color-scheme:dark;--bg:#111116;--card:#1d1b25;--line:#34303f;--muted:#aaa5b5;--accent:#c5a5ff;--green:#9fe0b5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f7f3fc;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:760px;margin:auto;padding:25px 14px 50px}h1{font-size:29px;margin:4px 0 7px}.sub{color:var(--muted);line-height:1.5;margin:0 0 20px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}.stat small{display:block;color:var(--muted);font-size:12px;margin-bottom:7px}.stat strong{font-size:21px;font-variant-numeric:tabular-nums}
+.progress{height:9px;background:#302c39;border-radius:20px;overflow:hidden;margin:13px 0 20px}.bar{height:100%;width:0;background:var(--accent);transition:width .2s}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:17px}button{border:1px solid var(--line);background:var(--card);color:#f7f3fc;border-radius:11px;padding:11px 13px;font-size:14px}button.primary{background:var(--accent);color:#191421;border-color:var(--accent);font-weight:700}
+.month{background:var(--card);border:1px solid var(--line);border-radius:15px;margin:11px 0;overflow:hidden}.month h2{font-size:16px;margin:0;padding:14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between}.month h2 span{color:var(--muted);font-size:12px;font-weight:400}
+.day{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:9px;padding:10px 13px;border-bottom:1px solid #2b2833;min-height:48px}.day:last-child{border-bottom:0}.day.done .date,.day.done .amount{color:var(--muted);text-decoration:line-through}.day input{width:22px;height:22px;accent-color:var(--accent);margin:0}.date{font-size:14px}.amount{font-weight:650;font-variant-numeric:tabular-nums}.hint{font-size:12px;color:var(--muted);line-height:1.5;margin:18px 2px}
+@media(min-width:560px){.stats{grid-template-columns:repeat(3,1fr)}.day{padding:10px 16px}}
+</style>
+</head>
+<body><main>
+<h1>Копилка 2027 ✨</h1>
+<p class="sub">Каждый день откладывай сумму, равную номеру дня в году. Перевела деньги — отметь галочкой.</p>
+<section class="stats">
+<div class="stat"><small>Уже отложено</small><strong id="saved">0 ₽</strong></div>
+<div class="stat"><small>Осталось накопить</small><strong id="left">66 795 ₽</strong></div>
+<div class="stat"><small>Выполнено дней</small><strong id="count">0 / 365</strong></div>
+</section>
+<div class="progress"><div class="bar" id="bar"></div></div>
+<div class="tools"><button class="primary" id="export">Скачать прогресс</button><button id="reset">Сбросить отметки</button></div>
+<div id="months"></div>
+<p class="hint">Отметки сохраняются в браузере на этом устройстве. Периодически скачивай резервную копию прогресса кнопкой выше.</p>
+</main>
+<script>
+const names=["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
+const total=66795,key="kopilka-2027-checks-v1";let checked={};
+try{checked=JSON.parse(localStorage.getItem(key)||"{}")||{}}catch(e){checked={}}
+const fmt=n=>n.toLocaleString("ru-RU")+" ₽",root=document.getElementById("months");let ordinal=0;
+names.forEach((name,mi)=>{const section=document.createElement("section");section.className="month";const h=document.createElement("h2");h.innerHTML=name+" <span></span>";section.appendChild(h);
+for(let d=1;d<=new Date(2027,mi+1,0).getDate();d++){ordinal++;const row=document.createElement("label");row.className="day"+(checked[ordinal]?" done":"");const cb=document.createElement("input");cb.type="checkbox";cb.checked=!!checked[ordinal];cb.setAttribute("aria-label","Отложено "+ordinal+" рублей");
+const date=document.createElement("span");date.className="date";date.textContent=String(d).padStart(2,"0")+"."+String(mi+1).padStart(2,"0")+".2027";const amount=document.createElement("span");amount.className="amount";amount.textContent=fmt(ordinal);
+cb.addEventListener("change",()=>{if(cb.checked)checked[ordinal]=true;else delete checked[ordinal];row.classList.toggle("done",cb.checked);localStorage.setItem(key,JSON.stringify(checked));update()});row.append(cb,date,amount);section.appendChild(row)}
+root.appendChild(section)});
+function update(){const nums=Object.keys(checked).filter(k=>checked[k]).map(Number),saved=nums.reduce((s,n)=>s+n,0);document.getElementById("saved").textContent=fmt(saved);document.getElementById("left").textContent=fmt(total-saved);document.getElementById("count").textContent=nums.length+" / 365";document.getElementById("bar").style.width=(saved/total*100)+"%";document.querySelectorAll(".month").forEach(s=>s.querySelector("h2 span").textContent=s.querySelectorAll("input:checked").length+" / "+s.querySelectorAll("input").length)}
+document.getElementById("export").addEventListener("click",()=>{let rows=["Дата;Сумма;Отложено"],i=0;names.forEach((m,mi)=>{for(let d=1;d<=new Date(2027,mi+1,0).getDate();d++){i++;rows.push(String(d).padStart(2,"0")+"."+String(mi+1).padStart(2,"0")+".2027;"+i+";"+(checked[i]?"Да":"Нет"))}});const blob=new Blob(["\ufeff"+rows.join("\n")],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="kopilka-2027-progress.csv";a.click();URL.revokeObjectURL(url)});
+document.getElementById("reset").addEventListener("click",()=>{if(confirm("Точно сбросить все отметки?")){checked={};localStorage.removeItem(key);document.querySelectorAll(".day input").forEach(x=>{x.checked=false;x.closest(".day").classList.remove("done")});update()}});
+update();
+</script></body></html>
