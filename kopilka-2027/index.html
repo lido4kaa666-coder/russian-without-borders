@@ -19,7 +19,7 @@ main{max-width:760px;margin:auto;padding:25px 14px 50px}h1{font-size:29px;margin
 </head>
 <body><main>
 <h1>Копилка 2027 ✨</h1>
-<p class="sub">Каждый день откладывай сумму, равную номеру дня в году. Перевела деньги — отметь галочкой.</p>
+<p class="sub">Каждый день откладывай 183 ₽. Перевела деньги — отметь галочкой. За год накопится 66 795 ₽.</p>
 <section class="stats">
 <div class="stat"><small>Уже отложено</small><strong id="saved">0 ₽</strong></div>
 <div class="stat"><small>Осталось накопить</small><strong id="left">66 795 ₽</strong></div>
@@ -36,12 +36,12 @@ const total=66795,key="kopilka-2027-checks-v1";let checked={};
 try{checked=JSON.parse(localStorage.getItem(key)||"{}")||{}}catch(e){checked={}}
 const fmt=n=>n.toLocaleString("ru-RU")+" ₽",root=document.getElementById("months");let ordinal=0;
 names.forEach((name,mi)=>{const section=document.createElement("section");section.className="month";const h=document.createElement("h2");h.innerHTML=name+" <span></span>";section.appendChild(h);
-for(let d=1;d<=new Date(2027,mi+1,0).getDate();d++){ordinal++;const row=document.createElement("label");row.className="day"+(checked[ordinal]?" done":"");const cb=document.createElement("input");cb.type="checkbox";cb.checked=!!checked[ordinal];cb.setAttribute("aria-label","Отложено "+ordinal+" рублей");
-const date=document.createElement("span");date.className="date";date.textContent=String(d).padStart(2,"0")+"."+String(mi+1).padStart(2,"0")+".2027";const amount=document.createElement("span");amount.className="amount";amount.textContent=fmt(ordinal);
+for(let d=1;d<=new Date(2027,mi+1,0).getDate();d++){ordinal++;const row=document.createElement("label");row.className="day"+(checked[ordinal]?" done":"");const cb=document.createElement("input");cb.type="checkbox";cb.checked=!!checked[ordinal];cb.setAttribute("aria-label","Отложено 183 рубля");
+const date=document.createElement("span");date.className="date";date.textContent=String(d).padStart(2,"0")+"."+String(mi+1).padStart(2,"0")+".2027";const amount=document.createElement("span");amount.className="amount";amount.textContent=fmt(183);
 cb.addEventListener("change",()=>{if(cb.checked)checked[ordinal]=true;else delete checked[ordinal];row.classList.toggle("done",cb.checked);localStorage.setItem(key,JSON.stringify(checked));update()});row.append(cb,date,amount);section.appendChild(row)}
 root.appendChild(section)});
-function update(){const nums=Object.keys(checked).filter(k=>checked[k]).map(Number),saved=nums.reduce((s,n)=>s+n,0);document.getElementById("saved").textContent=fmt(saved);document.getElementById("left").textContent=fmt(total-saved);document.getElementById("count").textContent=nums.length+" / 365";document.getElementById("bar").style.width=(saved/total*100)+"%";document.querySelectorAll(".month").forEach(s=>s.querySelector("h2 span").textContent=s.querySelectorAll("input:checked").length+" / "+s.querySelectorAll("input").length)}
-document.getElementById("export").addEventListener("click",()=>{let rows=["Дата;Сумма;Отложено"],i=0;names.forEach((m,mi)=>{for(let d=1;d<=new Date(2027,mi+1,0).getDate();d++){i++;rows.push(String(d).padStart(2,"0")+"."+String(mi+1).padStart(2,"0")+".2027;"+i+";"+(checked[i]?"Да":"Нет"))}});const blob=new Blob(["\ufeff"+rows.join("\n")],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="kopilka-2027-progress.csv";a.click();URL.revokeObjectURL(url)});
+function update(){const nums=Object.keys(checked).filter(k=>checked[k]).map(Number),saved=nums.length*183;document.getElementById("saved").textContent=fmt(saved);document.getElementById("left").textContent=fmt(total-saved);document.getElementById("count").textContent=nums.length+" / 365";document.getElementById("bar").style.width=(saved/total*100)+"%";document.querySelectorAll(".month").forEach(s=>s.querySelector("h2 span").textContent=s.querySelectorAll("input:checked").length+" / "+s.querySelectorAll("input").length)}
+document.getElementById("export").addEventListener("click",()=>{let rows=["Дата;Сумма;Отложено"],i=0;names.forEach((m,mi)=>{for(let d=1;d<=new Date(2027,mi+1,0).getDate();d++){i++;rows.push(String(d).padStart(2,"0")+"."+String(mi+1).padStart(2,"0")+".2027;"+183+";"+(checked[i]?"Да":"Нет"))}});const blob=new Blob(["\ufeff"+rows.join("\n")],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="kopilka-2027-progress.csv";a.click();URL.revokeObjectURL(url)});
 document.getElementById("reset").addEventListener("click",()=>{if(confirm("Точно сбросить все отметки?")){checked={};localStorage.removeItem(key);document.querySelectorAll(".day input").forEach(x=>{x.checked=false;x.closest(".day").classList.remove("done")});update()}});
 update();
 </script></body></html>
